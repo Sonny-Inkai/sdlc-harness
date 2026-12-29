@@ -1,0 +1,18 @@
+id: tsx-empty-catch
+language: Tsx
+severity: warning
+ignores:
+  - "**/*.test.tsx"
+  - "**/*.spec.tsx"
+  - "**/tests/**"
+  - "**/__tests__/**"
+message: >-
+  Silent error swallowing (`.catch(() => {})` or empty `catch {}`). Surface an inline
+  error state/toast or explicitly document why ignoring is safe.
+rule:
+  any:
+    - pattern: "$EXPR.catch(() => {})"
+    - kind: catch_clause
+      has:
+        field: body
+        regex: '^\{\s*\}$'

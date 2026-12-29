@@ -1,0 +1,33 @@
+name: SDLC Harness Verification Gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  harness-ratchets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python & uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Verify harness parity and AGENTS.md cap
+        if: hashFiles('harness/install.py') != ''
+        run: uv run python -B harness/install.py --target . --check
+
+      - name: Run Zero-NIH Gate (ruff + ast-grep + diff_guard)
+        if: hashFiles('harness/tools/check_gate.py') != ''
+        run: uv run python -B harness/tools/check_gate.py --root . --fast --check-diff-integrity
+
+      - name: Run Verification CLI doctor
+        if: hashFiles('scripts/verify_app.py') != ''
+        run: uv run python -B scripts/verify_app.py doctor
+
+      - name: Run Portable Harness Structural Ratchets
+        if: hashFiles('tests/test_harness_ratchets.py') != ''
+        run: uv run python -B -m unittest discover -s tests -p "test_harness_ratchets.py" -v

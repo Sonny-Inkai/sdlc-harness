@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "command": "python -B __HARNESS_HOOK_ENGINE__ --runtime cursor --event pre_tool",
+        "matcher": "Shell|Write|Read|StrReplace|Grep|AskUserQuestion",
+        "timeout": 10
+      }
+    ],
+    "postToolUse": [
+      {
+        "command": "python -B __HARNESS_HOOK_ENGINE__ --runtime cursor --event post_tool",
+        "matcher": "Shell|Write|StrReplace|MCP|WebSearch|WebFetch",
+        "timeout": 10
+      }
+    ],
+    "stop": [
+      {
+        "command": "python -B __HARNESS_HOOK_ENGINE__ --runtime cursor --event stop",
+        "timeout": 15
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+id: tsx-base-ui-tab-data-selected
+language: Tsx
+severity: error
+message: >-
+  Base UI <Tabs.Tab> sets `aria-selected` and `data-active` (NOT `data-selected`).
+  Replace `data-[selected]:` / `data-selected:` with `aria-selected:` or `data-active:`.
+rule:
+  any:
+    - kind: jsx_opening_element
+    - kind: jsx_self_closing_element
+  has:
+    kind: member_expression
+    regex: '^Tabs\.Tab$'
+    stopBy: neighbor
+  regex: 'data-\[selected\]|data-selected:'
+  not:
+    regex: 'aria-selected:|data-active:|data-\[active\]'

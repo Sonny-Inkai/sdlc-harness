@@ -1,0 +1,39 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|Read|Grep|apply_patch|request_user_input",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -B __HARNESS_HOOK_ENGINE__ --runtime codex --event pre_tool",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|apply_patch|WebSearch|WebFetch|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -B __HARNESS_HOOK_ENGINE__ --runtime codex --event post_tool",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -B __HARNESS_HOOK_ENGINE__ --runtime codex --event stop",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

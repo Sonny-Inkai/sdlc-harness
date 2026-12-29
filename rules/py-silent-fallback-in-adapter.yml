@@ -1,0 +1,25 @@
+id: py-silent-fallback-in-adapter
+language: Python
+severity: error
+files:
+  - "**/adapters/**/*.py"
+  - "**/*adapter*.py"
+  - "**/*provider*.py"
+ignores:
+  - "**/tests/**"
+  - "**/test_*.py"
+  - "**/*_test.py"
+message: >-
+  Hollow-Core silent fallback in provider adapter class: `except Exception` returns a
+  fallback value with zero logging or telemetry, masking broken API keys/transports.
+rule:
+  kind: except_clause
+  regex: '^except\s+Exception\b'
+  inside:
+    kind: class_definition
+    stopBy: end
+  has:
+    kind: return_statement
+    stopBy: end
+  not:
+    regex: '\b(?:log|logger|logging|warn|warning|exception|error|raise)\b'

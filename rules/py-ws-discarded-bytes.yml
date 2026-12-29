@@ -1,0 +1,27 @@
+id: py-ws-discarded-bytes
+language: Python
+severity: error
+ignores:
+  - "**/tests/**"
+  - "**/test_*.py"
+  - "**/*_test.py"
+message: >-
+  Hollow-Core WebSocket stream: positive `bytes` frame branch ends in `continue` without
+  forwarding audio/binary bytes to any transcription or stream processor.
+rule:
+  kind: if_statement
+  has:
+    field: condition
+    regex: "get\\(\\s*[\"']bytes[\"']\\s*\\)|\\[[\\\"']bytes[\\\"']\\]"
+    not:
+      regex: '^\s*not\b|\bis\s+None\b|==\s*None\b'
+  all:
+    - has:
+        field: consequence
+        has:
+          kind: continue_statement
+          stopBy: neighbor
+    - not:
+        has:
+          field: consequence
+          regex: 'transcribe|feed|forward|process|decode|put|write|send_bytes|handle_bytes'

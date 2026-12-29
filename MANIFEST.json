@@ -1,0 +1,141 @@
+{
+  "name": "general-sdlc-agent-harness",
+  "version": "4.0.0",
+  "standard": "agentskills.io + AGENTS.md (AAIF) + OpenSpec Living Specs + Cross-Agent Hooks + Zero-NIH OSS Scanners (ruff, ast-grep, openspec, impeccable, oxlint, visual-explainer, crit)",
+  "updated_at": "2026-12-08",
+  "description": "Zero-NIH, community-standard SDLC Agent Harness (v4.0). Replaces custom AST/UI/HTML scripts with battle-tested OSS tools (`pbakaus/impeccable`, `ast-grep`, `astral-sh/ruff`, `oxlint`/`biome`, `nicobailon/visual-explainer`, `tomasz-tomczyk/crit`, `@playwright/test`, `Maestro`, `MCPJam`) plus lean cross-agent lifecycle hooks (`SessionStart`, `PreToolUse` secret & unattended anti-stall, `PostToolUse` drift counter, `Stop` verification gate).",
+  "skills": [
+    "sdlc-00-router",
+    "sdlc-01-intake-research",
+    "sdlc-02-prototype-build",
+    "sdlc-03-whitebox-audit",
+    "sdlc-04-ratchet-compound"
+  ],
+  "tools": [
+    "sgconfig.yml",
+    "rules/tsx-base-ui-tab-data-selected.yml",
+    "rules/tsx-dev-jargon-in-ui.yml",
+    "rules/tsx-raw-file-input.yml",
+    "rules/tsx-empty-catch.yml",
+    "rules/py-ws-discarded-bytes.yml",
+    "rules/py-potemkin-demo-subclass.yml",
+    "rules/py-silent-fallback-in-adapter.yml",
+    "tools/safety_rules.py",
+    "tools/diff_guard.py",
+    "tools/check_gate.py",
+    "hooks/hook_engine.py"
+  ],
+  "presets": {
+    "core": [
+      "agy",
+      "codex",
+      "claude",
+      "gemini"
+    ],
+    "all": [
+      "agy",
+      "codex",
+      "claude",
+      "cursor",
+      "gemini",
+      "copilot",
+      "windsurf"
+    ]
+  },
+  "agents": {
+    "agy": {
+      "label": "Google Antigravity (AGY)",
+      "project_skills_dir": ".agents/skills",
+      "global_skills_dir": "~/.gemini/config/skills",
+      "instruction_file": "AGENTS.md",
+      "shim_adapter": null,
+      "shim_target": null,
+      "hook_adapter": "adapters/antigravity-hooks.json.tmpl",
+      "hook_target": ".agents/hooks.json"
+    },
+    "codex": {
+      "label": "OpenAI Codex / Codex CLI",
+      "project_skills_dir": ".agents/skills",
+      "global_skills_dir": "~/.agents/skills",
+      "instruction_file": "AGENTS.md",
+      "shim_adapter": null,
+      "shim_target": null,
+      "hook_adapter": "adapters/codex-hooks.json.tmpl",
+      "hook_target": ".codex/hooks.json"
+    },
+    "claude": {
+      "label": "Anthropic Claude Code",
+      "project_skills_dir": ".claude/skills",
+      "global_skills_dir": "~/.claude/skills",
+      "instruction_file": "AGENTS.md (native v2.1.277+) / CLAUDE.md (@AGENTS.md)",
+      "shim_adapter": "adapters/CLAUDE.md.tmpl",
+      "shim_target": "CLAUDE.md",
+      "hook_adapter": "adapters/claude-hooks.json.tmpl",
+      "hook_target": ".claude/settings.local.json"
+    },
+    "cursor": {
+      "label": "Cursor IDE",
+      "project_skills_dir": ".cursor/skills",
+      "global_skills_dir": "~/.cursor/skills",
+      "instruction_file": "AGENTS.md + .cursor/rules/sdlc-harness.mdc",
+      "shim_adapter": "adapters/cursor-harness.mdc.tmpl",
+      "shim_target": ".cursor/rules/sdlc-harness.mdc",
+      "hook_adapter": "adapters/cursor-hooks.json.tmpl",
+      "hook_target": ".cursor/hooks.json",
+      "notes": "Cursor also natively reads .agents/skills and .claude/skills; core preset covers Cursor without duplicating directories."
+    },
+    "gemini": {
+      "label": "Google Gemini CLI",
+      "project_skills_dir": ".agents/skills",
+      "global_skills_dir": "~/.agents/skills",
+      "instruction_file": "AGENTS.md / GEMINI.md (@./AGENTS.md)",
+      "shim_adapter": "adapters/GEMINI.md.tmpl",
+      "shim_target": "GEMINI.md",
+      "hook_adapter": null,
+      "hook_target": null
+    },
+    "copilot": {
+      "label": "GitHub Copilot",
+      "project_skills_dir": ".github/skills",
+      "global_skills_dir": "~/.copilot/skills",
+      "instruction_file": "AGENTS.md + .github/copilot-instructions.md",
+      "shim_adapter": "adapters/copilot-instructions.md.tmpl",
+      "shim_target": ".github/copilot-instructions.md",
+      "hook_adapter": null,
+      "hook_target": null,
+      "notes": "Copilot also natively cross-reads .claude/skills."
+    },
+    "windsurf": {
+      "label": "Windsurf (Cascade)",
+      "project_skills_dir": ".windsurf/skills",
+      "global_skills_dir": "~/.codeium/windsurf/skills",
+      "instruction_file": "AGENTS.md",
+      "shim_adapter": null,
+      "shim_target": null,
+      "hook_adapter": null,
+      "hook_target": null
+    }
+  },
+  "templates": {
+    "AGENTS.md": "AGENTS.md",
+    "DECISIONS_NEEDED.md": "docs/DECISIONS_NEEDED.md",
+    "PROGRESS.md": "docs/PROGRESS.md",
+    "run_log.tsv": "docs/run_log.tsv",
+    "feature_list.example.json": "docs/feature_list.json",
+    "verify_app.py": "scripts/verify_app.py",
+    "test_harness_ratchets.py": "tests/test_harness_ratchets.py"
+  },
+  "optional_templates": {
+    "DESIGN.md": "DESIGN.md",
+    "HANDOFF.md": "docs/HANDOFF.md",
+    "OPS_RECEIPTS.md": "docs/OPS_RECEIPTS.md",
+    "playwright-smoke.spec.ts": "e2e/smoke.spec.ts",
+    "verify-harness.yml": ".github/workflows/verify-harness.yml"
+  },
+  "testing_templates": {
+    "testing/mutation_check.py": "scripts/mutation_check.py",
+    "testing/test_fuzz_and_properties.py": "tests/test_fuzz_and_properties.py",
+    "testing/mcp_trajectory_eval.py": "evals/mcp_trajectory_eval.py",
+    "testing/playwright_storyboard.ts": "e2e/storyboard.ts"
+  }
+}

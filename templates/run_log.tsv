@@ -1,0 +1,2 @@
+timestamp	slice_id	model	commit	gate	status	summary
+2026-11-24T00:00:00Z	INIT	harness	initial	setup	ok	Initialized harness state ledgers

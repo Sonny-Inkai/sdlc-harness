@@ -1,0 +1,95 @@
+{
+  "project": "my-app",
+  "schema_version": "4.0",
+  "profile": "lean",
+  "updated_at": "2026-11-30T00:00:00Z",
+  "target_url": null,
+  "deliverables": [
+    {
+      "id": "D-001",
+      "requirement": "End-to-end walking skeleton and core user flow verified with real UI/API/DB",
+      "env": "local",
+      "status": "pending",
+      "evidence": "",
+      "blocked_reason": null
+    }
+  ],
+  "non_goals": [
+    "No unrequested telemetry dashboards or placeholder widgets",
+    "No hardcoded single-vendor lock-in behind core adapters"
+  ],
+  "features": [
+    {
+      "id": "F-001",
+      "title": "Walking Skeleton: health endpoint, storage init, and minimal vertical slice",
+      "slice_type": "walking_skeleton",
+      "risk_level": "medium",
+      "complexity_tier": "easy",
+      "depends_on": [],
+      "target_files": [
+        "src/main.py"
+      ],
+      "expected_artifacts": [
+        "src/main.py"
+      ],
+      "checkpoint_ref": null,
+      "status": "pending",
+      "passes": false,
+      "acceptance_criteria": [
+        "App starts cleanly and responds 200 on health check endpoint",
+        "One minimal end-to-end flow passes automated test + verify_app.py doctor"
+      ],
+      "verification_cmd": "python scripts/verify_app.py doctor",
+      "evidence": "",
+      "blocked_reason": null
+    },
+    {
+      "id": "F-002",
+      "title": "Core domain vertical slice with error, empty, and happy-path states",
+      "slice_type": "vertical_slice",
+      "risk_level": "high",
+      "complexity_tier": "medium",
+      "depends_on": [
+        "F-001"
+      ],
+      "target_files": [],
+      "expected_artifacts": [],
+      "checkpoint_ref": null,
+      "status": "pending",
+      "passes": false,
+      "acceptance_criteria": [
+        "Core create/read/update flow works end-to-end with auth and input validation",
+        "Automated integration test covers happy path, unauthorized, and empty state"
+      ],
+      "verification_cmd": "python -m unittest discover -s tests",
+      "evidence": "",
+      "blocked_reason": null
+    },
+    {
+      "id": "F-003",
+      "title": "Structural ratchets and pre-ship 6-Gate verification",
+      "slice_type": "ratchet",
+      "risk_level": "medium",
+      "complexity_tier": "easy",
+      "depends_on": [
+        "F-002"
+      ],
+      "target_files": [
+        "tests/test_harness_ratchets.py"
+      ],
+      "expected_artifacts": [
+        "tests/test_harness_ratchets.py"
+      ],
+      "checkpoint_ref": null,
+      "status": "pending",
+      "passes": false,
+      "acceptance_criteria": [
+        "All structural ratchet tests pass without weakening baseline checks",
+        "check_gate.py + verify_app.py doctor/smoke/cleanup complete cleanly with zero leftovers"
+      ],
+      "verification_cmd": "python -B harness/tools/check_gate.py --root . --fast && python scripts/verify_app.py doctor",
+      "evidence": "",
+      "blocked_reason": null
+    }
+  ]
+}

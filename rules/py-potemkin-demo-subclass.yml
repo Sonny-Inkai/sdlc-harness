@@ -1,0 +1,23 @@
+id: py-potemkin-demo-subclass
+language: Python
+severity: error
+ignores:
+  - "**/tests/**"
+  - "**/test_*.py"
+  - "**/*_test.py"
+  - "**/conftest.py"
+message: >-
+  Hollow-Core Potemkin adapter: production provider class inherits directly from a
+  `Demo*`/`Mock*`/`Sandbox*`/`Fake*`/`Stub*` class instead of a real transport or Protocol.
+rule:
+  kind: class_definition
+  not:
+    has:
+      field: name
+      regex: '^(Demo|Mock|Sandbox|Fake|Stub)'
+  has:
+    field: superclasses
+    has:
+      kind: identifier
+      regex: '^(Demo|Mock|Sandbox|Fake|Stub)'
+      stopBy: end

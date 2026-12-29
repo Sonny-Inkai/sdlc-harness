@@ -1,0 +1,62 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -B __HARNESS_HOOK_ENGINE__ --runtime claude --event user_prompt",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|Read|Grep|AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -B __HARNESS_HOOK_ENGINE__ --runtime claude --event pre_tool",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|WebSearch|WebFetch|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -B __HARNESS_HOOK_ENGINE__ --runtime claude --event post_tool",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -B __HARNESS_HOOK_ENGINE__ --runtime claude --event post_tool_failure",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -B __HARNESS_HOOK_ENGINE__ --runtime claude --event stop",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

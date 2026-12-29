@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.harness/schemas/feature_list.schema.json",
+  "title": "SDLC Harness Feature & Deliverable List (v4.0 — backward-compatible with v1.0–v3.0)",
+  "description": "Immutable machine-readable backlog of vertical slices and verbatim user deliverables. Agents may update status/passes/evidence/blocked_reason/checkpoint_ref, but MUST NOT delete or weaken acceptance_criteria or deliverables without explicit human approval.",
+  "type": "object",
+  "required": [
+    "project",
+    "schema_version",
+    "profile",
+    "non_goals",
+    "features"
+  ],
+  "properties": {
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "type": "string",
+      "enum": [
+        "1.0",
+        "2.0",
+        "3.0",
+        "4.0"
+      ]
+    },
+    "profile": {
+      "type": "string",
+      "enum": [
+        "micro",
+        "strict",
+        "lean"
+      ]
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "target_url": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^https?://\\S+$"
+        }
+      ],
+      "description": "Live non-local staging/production URL when deployment or custom domain is in scope (enforces --canary-url)."
+    },
+    "deliverables": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Verbatim user-requested deliverables extracted from multi-part or /goal prompts.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "requirement",
+          "env",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^D-[0-9]{3}$"
+          },
+          "requirement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "env": {
+            "type": "string",
+            "enum": [
+              "local",
+              "live"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "in_progress",
+              "verified",
+              "blocked"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "blocked_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "non_goals": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Explicitly out-of-scope items forbidden from appearing in code or UI."
+    },
+    "features": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "slice_type",
+          "status",
+          "passes",
+          "acceptance_criteria",
+          "verification_cmd"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^F-[0-9]{3}$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "slice_type": {
+            "type": "string",
+            "enum": [
+              "walking_skeleton",
+              "vertical_slice",
+              "ui_prototype",
+              "ratchet"
+            ]
+          },
+          "risk_level": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "complexity_tier": {
+            "type": "string",
+            "enum": [
+              "easy",
+              "medium",
+              "hard"
+            ]
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "target_files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Explicit files to touch (prevents wrong-file/decoy edits on small/weak models)."
+          },
+          "expected_artifacts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Files that MUST exist and be non-empty on disk before slice can pass."
+          },
+          "checkpoint_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "in_progress",
+              "verified",
+              "blocked"
+            ]
+          },
+          "passes": {
+            "type": "boolean"
+          },
+          "acceptance_criteria": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "verification_cmd": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "blocked_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

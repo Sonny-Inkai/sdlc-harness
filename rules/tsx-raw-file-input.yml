@@ -1,0 +1,20 @@
+id: tsx-raw-file-input
+language: Tsx
+severity: error
+ignores:
+  - "**/*.test.tsx"
+  - "**/*.spec.tsx"
+message: >-
+  Unstyled browser `<input type="file">` exposed directly in JSX. Hide the raw input
+  (`className="sr-only"` or `hidden`) behind a styled dropzone/Button trigger, or style
+  the selector with Tailwind `file:` utilities.
+rule:
+  any:
+    - kind: jsx_self_closing_element
+    - kind: jsx_opening_element
+  has:
+    field: name
+    regex: '^input$'
+  regex: "type=[\"']file[\"']"
+  not:
+    regex: "\\b(?:hidden|sr-only|opacity-0)\\b|file:|display:\\s*[\"']none[\"']"
