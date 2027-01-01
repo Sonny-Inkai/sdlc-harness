@@ -4,7 +4,7 @@
 
 * **Loại bỏ ~89% script Python tự chế trong `harness/tools/`** (`6,380` dòng v3.4 → **`<700` dòng `tools/`**), thay hoàn toàn bằng các công cụ mã nguồn mở top đầu cộng đồng:
   * **`pbakaus/impeccable`** (`117.7K★`, Apache-2.0): Quét DOM render sống (`impeccable detect <url>`) bắt chữ `<12px`, tương phản thấp `<4.5:1`, phân cấp chữ phẳng, màu gradient tím-xanh AI slop.
-  * **`ast-grep/ast-grep`** (`16.7K★`, MIT): 7 luật AST YAML khai báo (`harness/rules/*.yml`) bắt dev-jargon trên UI người dùng, `<input type="file">` thô, `<Tabs.Tab>` sai selector Base UI, WebSocket vứt bỏ audio bytes, và adapter `Live*`/`Soniox*` giả mạo kế thừa `Demo*`.
+  * **`ast-grep/ast-grep`** (`16.7K★`, MIT): 8 luật AST YAML khai báo (`harness/rules/*.yml`) bắt dev-jargon trên UI người dùng, `<input type="file">` và `<select>` thô, `<Tabs.Tab>` sai selector Base UI, WebSocket vứt bỏ binary bytes, và adapter giả mạo kế thừa `Demo*`.
   * **`astral-sh/ruff`** (`51.5K★`, MIT) + **`oxc-project/oxc` (`oxlint`, `23.6K★`, MIT)**: Kiểm tra lỗi tĩnh & độ phức tạp hàm tức thì (`<500ms`, viết bằng Rust).
   * **`nicobailon/visual-explainer`** (`11.3K★`, MIT) + **`tomasz-tomczyk/crit`** (`1.36K★`, MIT): Xuất báo cáo HTML trực quan (`docs/LAST_HANDOFF.html`) và duyệt kế hoạch/tài liệu trên trình duyệt — 0 dòng script tạo HTML tự chế.
   * **`Fission-AI/OpenSpec` (`@fission-ai/openspec` v2.3+)** + **Kiến trúc Chống Quên 4 Ngăn (`Zero-Daemon Anti-Amnesia`)**: Quản lý đặc tả sống (`openspec/specs/`), tác vụ đang mở (`openspec/changes/<slug>/`), bàn giao ghi đè 5 mục (`docs/HANDOFF.md` `<=35` dòng), và sổ biên nhận kiểm thử đã dọn dẹp (`docs/OPS_RECEIPTS.md` kèm `Invalidated-If`) — tự động kiểm chứng qua `check_gate.py`, 0 daemon nền, 0 lỗi khóa SQLite/port trên Windows.
@@ -25,6 +25,7 @@ harness/
 │   ├── tsx-base-ui-tab-data-selected.yml
 │   ├── tsx-dev-jargon-in-ui.yml
 │   ├── tsx-raw-file-input.yml
+│   ├── tsx-raw-select.yml
 │   ├── tsx-empty-catch.yml
 │   ├── py-ws-discarded-bytes.yml
 │   ├── py-potemkin-demo-subclass.yml
@@ -53,7 +54,7 @@ harness/
 
 ## 2. Quy Trình 8 Bước Chuẩn Thực Chiến (Từ 1 Câu Prompt Mơ Hồ -> Sản Phẩm Dùng Thật)
 
-1. **Research Mạng Xã Hội + GitHub Trước Tiên (`sdlc-01`):** Quét phản hồi thực tế 30 ngày (`last30days`, `agent-reach`, Reddit/HN/X) + GitHub top repos (`github` MCP / `gh api`, `context7` / `npx -y ctx7`, `deepwiki`) và đối chiếu `TOOLKIT_RADAR.md`.
+1. **Research Frontier Đa Lớp — Chống Bias & Chống SEO (`sdlc-01`):** Chỉ chọn 2–3 tool đúng lớp từ `TOOLKIT_RADAR.md` Mục `0`: `Parallel` / `Exa` (web & benchmark độc lập), `GitHub` + `DeepWiki` + `Grep.app` + `Context7` (code thật, kiến trúc repo & docs chuẩn version), và `last30days` / `agent-reach` (phản hồi kỹ sư 30 ngày). Hỗ trợ cả chế độ **`Research-Only`** độc lập không cần tạo Spec xây app.
 2. **Tái Sử Dụng Triệt Để — Cấm Tự Chế (`Zero NIH`):** Dùng lại thành phần có sẵn → cài đặt registry chính thức (`shadcn/ui` + `@base-ui/react`, `cosscom/ui`, `Better Auth`, `FastAPI`/`Hono`) hoặc clone/fork repo MIT/Apache-2.0.
 3. **Tự Suy Luận AC Theo Câu Chuyện Người Dùng & Kiến Trúc Production:** Rút ra bảng `KEEP / CUT` + `Out of Scope`, danh sách **AC dễ hiểu (`AC-1..N`)**, và nền tảng chuẩn production (phân tách tenant, hàng đợi nền có retry, DB migration, 5 trạng thái UI).
 4. **Hỏi Thông Minh & Không Treo Khi Chạy Tự Động (`/goal`):** Tự quyết ~98% lựa chọn kỹ thuật kèm nhật ký `Ruling:` trong `docs/DECISIONS_NEEDED.md`; chế độ `HARNESS_UNATTENDED=1` tự chặn `ask_question` để không bao giờ treo chờ người dùng.
@@ -74,3 +75,21 @@ harness/
 * **Cổng hậu kiểm sau triển khai thật (`G4-Canary` Staging/Prod):** `python -B harness/tools/check_gate.py --root . --strict-all --require-all-verified --canary-url https://your-live-domain.com`
 * **Cổng kiểm tra trên dự án đang chạy lâu năm (Brownfield `M`/`L`):** `python -B harness/tools/check_gate.py --root . --url http://127.0.0.1:8090 --strict-all --changed-only`
 * **Chạy kiểm thử tự kiểm chứng Harness:** `python -B -m unittest discover -s harness/tests -v`
+
+---
+
+## 4. Bộ 4 Remote MCP Research Miễn Phí Khuyên Dùng (Keyless — Cắm 1 Lần Dùng Cho Mọi Dự Án)
+
+Thêm vào `mcp_config.json` (Antigravity/Claude/Cursor) để `sdlc-01` chạy hết công suất mà không cần API key:
+
+```json
+{
+  "mcpServers": {
+    "parallel": { "type": "http", "url": "https://mcp.parallel.ai/mcp" },
+    "exa":      { "type": "http", "url": "https://mcp.exa.ai/mcp" },
+    "deepwiki": { "type": "http", "url": "https://mcp.deepwiki.com/mcp" },
+    "grep-app": { "type": "http", "url": "https://mcp.grep.app" }
+  }
+}
+```
+*(Kết hợp cùng `github` MCP, `context7` MCP và `last30days` CLI có `yt-dlp` trên `PATH` — chi tiết xem `TOOLKIT_RADAR.md` Mục `0`.)*

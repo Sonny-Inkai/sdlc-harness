@@ -66,6 +66,27 @@ class FieldTestRatchetsTest(unittest.TestCase):
             code3, payload3 = _run_gate(root)
             self.assertEqual(code3, 0, f"Unexpected errors: {payload3['errors']}")
 
+    def test_ast_grep_raw_select_rule_blocks_native_select_outside_ui_primitives(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "src").mkdir()
+            (root / "src" / "FilterBar.tsx").write_text(
+                'export function FilterBar() {\n  return <select aria-label="Type"><option>All</option></select>;\n}\n',
+                encoding="utf-8",
+            )
+            code, payload = _run_gate(root)
+            self.assertEqual(code, 1)
+            self.assertTrue(any("tsx-raw-select" in e for e in payload["errors"]))
+
+            (root / "src" / "FilterBar.tsx").unlink()
+            (root / "src" / "components" / "ui").mkdir(parents=True)
+            (root / "src" / "components" / "ui" / "select.tsx").write_text(
+                'export function Select() {\n  return <select className="sr-only" />;\n}\n',
+                encoding="utf-8",
+            )
+            code_ok, payload_ok = _run_gate(root)
+            self.assertEqual(code_ok, 0, f"Unexpected errors: {payload_ok['errors']}")
+
     def test_require_all_verified_blocks_pending_empty_or_missing_feature_list(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -270,6 +291,10 @@ class FieldTestRatchetsTest(unittest.TestCase):
             "Truthful State Signifiers & Unmerged Metrics Law",
             "TOOLKIT_RADAR.md` Section `1.A2`",
             "TOOLKIT_RADAR.md` Section `1.A3`",
+            "TOOLKIT_RADAR.md` Section `1.A4`",
+            "Visual Reference Receipt",
+            "Chrome vs. Signal Color",
+            "Anti-Card-Soup",
         ):
             self.assertIn(token, s1)
 
@@ -284,8 +309,11 @@ class FieldTestRatchetsTest(unittest.TestCase):
             "AbortController",
             "Search, Queue & Error-Copy Fidelity",
             "queue_ahead",
+            "Chrome vs. Signal Color",
+            "Kibo UI",
         ):
             self.assertIn(token, s2)
+        self.assertNotIn("#F8FAFC", s2, "sdlc-02 must not hardcode cold-slate #F8FAFC across domains")
 
         for token in (
             "Single-Fact violations",
@@ -296,11 +324,21 @@ class FieldTestRatchetsTest(unittest.TestCase):
             "accentless/`ID` queries",
             "Squint & Grayscale Test",
             "Krug Trunk Test",
+            "Visual Reference Receipt",
+            "rainbow chrome icon clutter",
+            "Card-Soup",
         ):
             self.assertIn(token, s3)
 
         design_tmpl = (HARNESS_DIR / "templates" / "DESIGN.md").read_text(encoding="utf-8")
         for dt_token in (
+            "archetype:",
+            "canvas_temperature:",
+            "layout_pattern:",
+            "editorial-focal",
+            "visual_references:",
+            "chrome_color_policy:",
+            "brand_accent_map:",
             "depth_strategy:",
             "spacing_scale_px:",
             "color_budget:",
@@ -308,11 +346,16 @@ class FieldTestRatchetsTest(unittest.TestCase):
             "steps_to_core_value_max: 3",
             "KEEP / CUT / DRAWER",
             "Grayscale-First & Squint Test",
+            "Chrome vs. Signal Color",
+            "Anti-Card-Soup",
         ):
             self.assertIn(dt_token, design_tmpl)
+        for hardcoded_hex in ("#F8FAFC", "#0F172A", "single_reference:", 'control_height: "36px"'):
+            self.assertNotIn(hardcoded_hex, design_tmpl, f"templates/DESIGN.md must not hardcode `{hardcoded_hex}`")
 
         smoke_tmpl = (HARNESS_DIR / "templates" / "playwright-smoke.spec.ts").read_text(encoding="utf-8")
         for sm_token in (
+            "clippedInteractive",
             "wrappedPills",
             "wrappedTablists",
             "deepNestedBorders",
@@ -323,12 +366,22 @@ class FieldTestRatchetsTest(unittest.TestCase):
         for repo_token in (
             "A2. Danh bạ Repo GitHub Mẫu Chuẩn",
             "A3. Bộ Tinh Túy Thiết Kế UI/UX",
+            "A4. Thang Tham Chiếu Thị Giác",
             "satnaing/shadcn-admin",
             "sadmann7/tablecn",
             "openstatusHQ/data-table-filters",
             "hatchet-dev/hatchet",
             "triggerdotdev/trigger.dev",
             "langfuse/langfuse",
+            "Kibo UI",
+            "ibelick/prompt-kit",
+            "Kombai Gallery",
+            "The Component Gallery",
+            "FasterUI MCP",
+            "Awwwards-mcp",
+            "dembrandt",
+            "SaaSFrame",
+            "Refero MCP",
             "VoltAgent/awesome-design-md",
             "VoltAgent/official-design-md",
             "nextlevelbuilder/ui-ux-pro-max-skill",
@@ -341,6 +394,9 @@ class FieldTestRatchetsTest(unittest.TestCase):
         ):
             self.assertIn(repo_token, radar)
 
+        for contradiction in ("1 tham chiếu duy nhất", "mỏ neo duy nhất"):
+            self.assertNotIn(contradiction, radar, f"TOOLKIT_RADAR.md contradicts 1.A4 multi-reference rule: `{contradiction}`")
+
         forbidden_jargon = (
             "spark3",
             "ai spark",
@@ -351,13 +407,43 @@ class FieldTestRatchetsTest(unittest.TestCase):
             "btc admin",
             "vòng loại",
             "đội thi",
+            "nexus build",
+            "cyclepilot",
+            "soniox",
+            "/gem ",
         )
+        scan_targets = [
+            *sorted(skills_dir.glob("*/SKILL.md")),
+            HARNESS_DIR / "README.md",
+            HARNESS_DIR / "templates" / "DESIGN.md",
+            *sorted((HARNESS_DIR / "rules").glob("*.yml")),
+        ]
         for skill_md in sorted(skills_dir.glob("*/SKILL.md")):
             text = skill_md.read_text(encoding="utf-8")
             self.assertLessEqual(len(text.splitlines()), 60, f"{skill_md.parent.name} bloated past 60 lines")
-            lower = text.lower()
+            self.assertLessEqual(len(text.split()), 950, f"{skill_md.parent.name} bloated past 950 words")
+        for doc_path in scan_targets:
+            lower = doc_path.read_text(encoding="utf-8").lower()
             for term in forbidden_jargon:
-                self.assertNotIn(term, lower, f"Project-specific leakage `{term}` in {skill_md.parent.name}")
+                self.assertNotIn(term, lower, f"Project-specific leakage `{term}` in {doc_path.name}")
+
+    def test_frontier_research_stack_ratchets(self) -> None:
+        s0 = (HARNESS_DIR / "skills" / "sdlc-00-router" / "SKILL.md").read_text(encoding="utf-8")
+        s1 = (HARNESS_DIR / "skills" / "sdlc-01-intake-research" / "SKILL.md").read_text(encoding="utf-8")
+        radar = (HARNESS_DIR / "TOOLKIT_RADAR.md").read_text(encoding="utf-8")
+        readme = (HARNESS_DIR / "README.md").read_text(encoding="utf-8")
+        agents = (HARNESS_DIR / "templates" / "AGENTS.md").read_text(encoding="utf-8")
+
+        for token in ("Research-Only", "Parallel", "Exa", "DeepWiki", "Grep.app", "Context7", "last30days"):
+            self.assertIn(token, s0, f"sdlc-00-router missing `{token}`")
+            self.assertIn(token, s1, f"sdlc-01-intake-research missing `{token}`")
+        for url in ("https://mcp.parallel.ai/mcp", "https://mcp.exa.ai/mcp", "https://mcp.deepwiki.com/mcp", "https://mcp.grep.app"):
+            self.assertIn(url, radar, f"TOOLKIT_RADAR.md missing `{url}`")
+            self.assertIn(url, readme, f"README.md missing `{url}`")
+        self.assertIn("Standalone Research Mode", s1)
+        self.assertIn("Parallel", agents)
+        self.assertIn("Grep.app", agents)
+        self.assertLessEqual(len(agents.splitlines()), 100)
 
 
 if __name__ == "__main__":

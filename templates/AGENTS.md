@@ -16,7 +16,7 @@
   - `micro` (small/local/weak models): Pin exact `target_files`, 1 slice per fresh context, enable lifecycle hooks, escalate after 2 identical failures.
   - `strict` (mid-tier): Typed contract/test first, 1 slice per fresh context, per-slice OSS checks + clean-context check on high-risk slices.
   - `lean` (frontier): Atomic batches, quiet test reporters, OSS checks per slice, 1 consolidated clean-context/cross-model Gate 5 audit before ship.
-- **Research & Reuse-First (Zero NIH):** Query social pulse (`last30days`/`agent-reach`) + GitHub top repos + `harness/TOOLKIT_RADAR.md` via `sdlc-01-intake-research` before writing custom code.
+- **Frontier Research & Reuse-First (Zero NIH):** Pick 2–3 targeted tools from `TOOLKIT_RADAR.md` Section `0` (`Parallel`/`Exa` for web & benchmarks, `GitHub`/`DeepWiki`/`Grep.app`/`Context7` for real code & versioned docs, `last30days`/`agent-reach` for 30-day social pulse) via `sdlc-01-intake-research` — unbiased, no SEO fluff, before writing custom code.
 
 ## 3. Reuse-First & Anti-Slop Rules
 - Clone/fork permissive OSS repos or install official `shadcn` / `@base-ui/react` / `coss` registries before writing custom UI or parsers.

@@ -2,7 +2,7 @@
   "name": "general-sdlc-agent-harness",
   "version": "4.0.0",
   "standard": "agentskills.io + AGENTS.md (AAIF) + OpenSpec Living Specs + Cross-Agent Hooks + Zero-NIH OSS Scanners (ruff, ast-grep, openspec, impeccable, oxlint, visual-explainer, crit)",
-  "updated_at": "2026-12-08",
+  "updated_at": "2027-01-01",
   "description": "Zero-NIH, community-standard SDLC Agent Harness (v4.0). Replaces custom AST/UI/HTML scripts with battle-tested OSS tools (`pbakaus/impeccable`, `ast-grep`, `astral-sh/ruff`, `oxlint`/`biome`, `nicobailon/visual-explainer`, `tomasz-tomczyk/crit`, `@playwright/test`, `Maestro`, `MCPJam`) plus lean cross-agent lifecycle hooks (`SessionStart`, `PreToolUse` secret & unattended anti-stall, `PostToolUse` drift counter, `Stop` verification gate).",
   "skills": [
     "sdlc-00-router",
@@ -16,6 +16,7 @@
     "rules/tsx-base-ui-tab-data-selected.yml",
     "rules/tsx-dev-jargon-in-ui.yml",
     "rules/tsx-raw-file-input.yml",
+    "rules/tsx-raw-select.yml",
     "rules/tsx-empty-catch.yml",
     "rules/py-ws-discarded-bytes.yml",
     "rules/py-potemkin-demo-subclass.yml",

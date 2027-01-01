@@ -12,11 +12,12 @@ description: >-
 Turn even a 1-sentence vague prompt into a **real, production-grade, non-slop product** by reusing top-rated community OSS tools/registries instead of inventing custom scripts or UI widgets. Load **only** the phase skill needed right now.
 
 ## Step 0 — Classify Task Size FIRST (Proportional Speed & Token Discipline)
+- **`Research-Only` (Architecture, Tech Stack, Audit, or Best-Practice Research — no code edit):** Run **only** `sdlc-01-intake-research` Step 1 (`Parallel`/`Exa` + `GitHub`/`DeepWiki`/`Grep.app`/`Context7` + `last30days`; 2–3 targeted tools, unbiased, no SEO fluff) and return a concise cited brief (skip Steps 2–5, Spec, and `feature_list.json`).
 - **`S` (Surgical — ≤3 files, clear bug/copy/style tweak, no IA/schema change):**
   - **HARD FAST-PATH (`<60–90s`):** **DO NOT** read `sdlc-01..04`, **DO NOT** write Spec/`OpenSpec`/`HANDOFF.md`/`PROGRESS.md`/`feature_list.json`, **DO NOT** spawn subagents!
   - Edit in 1 atomic batch → run targeted test/typecheck + `python -B harness/tools/check_gate.py --root . --fast`. Done!
 - **`M-Quick` (1 screen / focused endpoint, clear scope, no new stack):** Reuse existing `src/components/ui/*` primitives → atomic batch edit → single-route Playwright check + `python -B harness/tools/check_gate.py --root . --strict-ui`.
-- **`M` (New Feature / Full Surface / Vague or Multi-Clause Request):** Phase 1 (`last30days`/`agent-reach` + GitHub research → User-Story AC + verbatim `deliverables` + `KEEP/CUT` + `Out of Scope` → **Checkpoint 1** ≤8-line Blueprint) → Phase 2 (**Checkpoint 2** Slice-1 live preview daemon at ~20%) → Phase 3 (`check_gate.py --strict-all --url <local>`, plus `--canary-url <https://target>` when deployed + E2E + Clean-Context Gate 5).
+- **`M` (New Feature / Full Surface / Vague or Multi-Clause Request):** Phase 1 (Frontier research: `Parallel`/`Exa` + `GitHub`/`DeepWiki`/`Grep.app`/`Context7` + `last30days` → User-Story AC + verbatim `deliverables` + `KEEP/CUT` + `Out of Scope` → **Checkpoint 1** ≤8-line Blueprint) → Phase 2 (**Checkpoint 2** Slice-1 live preview daemon at ~20%) → Phase 3 (`check_gate.py --strict-all --url <local>`, plus `--canary-url <https://target>` when deployed + E2E + Clean-Context Gate 5).
 - **`L` (Greenfield Product / Multi-Module Redesign / Prod Deploy / `/goal` Run):** Full Phase 1 (`DESIGN.md` + Production Architecture + `feature_list.json` with verbatim `deliverables` & `target_url`) → Checkpoint 1 (or unattended `Ruling:` self-interview when `HARNESS_UNATTENDED=1`) → vertical slices (`<40` steps, file-pointer subagent briefs) with Checkpoint 2 live preview at ~20% → Gates 4–6 (including live `--canary-url` verification; `hook_engine.py` `Stop` blocks unverified deliverables or mocked live evidence).
 
 ## Step 1 — Select Model-Tier Profile (`micro` / `strict` / `lean`)
@@ -25,7 +26,7 @@ Turn even a 1-sentence vague prompt into a **real, production-grade, non-slop pr
 - **`lean`** *(frontier)*: Scripted bulk inspection, atomic multi-file batches, quiet test reporters, OSS `check_gate.py` per slice, **1 consolidated Dual-Axis Gate 5** before ship.
 
 ## Step 2 — Route to the Needed Sibling Skill (`M` / `L` only — skip on `S`!)
-1. **Vague prompt / new app / SOTA social+GitHub research / choosing OSS stack** → `sdlc-01-intake-research`
+1. **Standalone deep research / vague prompt / new app / choosing OSS stack** → `sdlc-01-intake-research`
 2. **Walking Skeleton, ~20% live preview, UI craft & vertical-slice build** → `sdlc-02-prototype-build`
 3. **Real user-flow E2E, `impeccable` DOM scan, clean-context/cross-model red-team** → `sdlc-03-whitebox-audit`
 4. **Promoting bugs into `ast-grep`/`ruff`/hook/test ratchets, `OpenSpec` archiving & Anti-Amnesia hygiene** → `sdlc-04-ratchet-compound`
