@@ -73,6 +73,28 @@ test.describe('Critical User Journey & Visual Geometry Gate (Gate 4)', () => {
           const bodyLen = (document.body.innerText || '').trim().length;
           const overflowX = document.documentElement.scrollWidth - window.innerWidth;
 
+          // Detect interactive controls clipped past an overflow-hidden ancestor or viewport edge
+          const clippedInteractive: string[] = [];
+          document
+            .querySelectorAll<HTMLElement>('button, a[href], [role="tab"], [role="button"]')
+            .forEach((el) => {
+              if (!isVisible(el)) return;
+              const rect = el.getBoundingClientRect();
+              if (rect.width < 12 || rect.height < 12) return;
+              let clipRight = window.innerWidth;
+              let cur = el.parentElement;
+              while (cur && cur !== document.body) {
+                const pcs = getComputedStyle(cur);
+                if (pcs.overflowX === 'hidden' || pcs.overflowX === 'clip') {
+                  clipRight = Math.min(clipRight, cur.getBoundingClientRect().right);
+                }
+                cur = cur.parentElement;
+              }
+              if (rect.right > clipRight + 2) {
+                clippedInteractive.push((el.innerText || el.getAttribute('aria-label') || el.tagName).trim().slice(0, 32));
+              }
+            });
+
           // Detect vertical OR visible horizontal scroll-traps on compact strips
           const tabTraps: string[] = [];
           const horizTraps: string[] = [];
@@ -185,7 +207,7 @@ test.describe('Critical User Journey & Visual Geometry Gate (Gate 4)', () => {
             );
           };
           let deepNestedBorders = 0;
-          document.querySelectorAll<HTMLElement>('[data-slot="card"] *').forEach((el) => {
+          document.querySelectorAll<HTMLElement>('main *, [data-slot="card"] *').forEach((el) => {
             if (!isVisible(el) || !isFourSidedBox(el)) return;
             if (
               el.matches(
@@ -206,6 +228,7 @@ test.describe('Critical User Journey & Visual Geometry Gate (Gate 4)', () => {
           return {
             bodyLen,
             overflowX,
+            clippedInteractive,
             tabTraps,
             horizTraps,
             sidebarOverflows,
@@ -224,6 +247,7 @@ test.describe('Critical User Journey & Visual Geometry Gate (Gate 4)', () => {
 
         expect(metrics.bodyLen, 'Rendered page must contain real content').toBeGreaterThan(20);
         expect(metrics.overflowX, `Horizontal overflow at ${vp.name}`).toBeLessThanOrEqual(1);
+        expect(metrics.clippedInteractive, `Clipped interactive controls at ${vp.name}`).toEqual([]);
         expect(metrics.tabTraps, `Vertical scroll-trap in tab/toggle bar at ${vp.name}`).toEqual([]);
         expect(metrics.horizTraps, `Horizontal scrollbar trap in compact strip at ${vp.name}`).toEqual([]);
         expect(metrics.sidebarOverflows, `Sidebar vertical overflow at ${vp.name}`).toEqual([]);

@@ -7,12 +7,12 @@ ignores:
   - "**/tests/**"
   - "**/__tests__/**"
 message: >-
-  Developer README / Potemkin demo jargon rendered in user-facing UI. Replace `.env`,
-  adapter internals, `Simulate Live`, `DNS-rebinding`, or `demo · sandbox` labels with
-  plain user-facing copy and move developer setup into Settings or docs.
+  Developer / internal protocol jargon rendered in user-facing UI. Replace `.env`,
+  internal acronyms (`HITL`), raw thread IDs (`@thread.v2`), `Simulate Live`, `DNS-rebinding`,
+  or `demo · sandbox` labels with plain user-facing copy.
 rule:
   any:
     - kind: jsx_text
-      regex: '(?i)(\.env\s+Pluggable|Neutral\s+Provider\s+Adapters|DNS-rebinding|Origin:\s*null\s+guards|Simulate\s+Live\s+Turn|Already-Granted\s+Microsoft\s+Graph|\b(?:Linear|Vercel|Stripe|Notion)-style\b)'
+      regex: '(?i)(\.env\s+Pluggable|Neutral\s+Provider\s+Adapters|DNS-rebinding|Simulate\s+Live\s+Turn|\bHITL\s+history\b|@thread\.v2|\bLorem\s+ipsum\b|\b(?:Linear|Vercel|Stripe|Notion)-style\b)'
     - kind: string_fragment
-      regex: '(?i)(\.env\s+Pluggable|Neutral\s+Provider\s+Adapters|DNS-rebinding|Simulate\s+Live\s+Turn|^demo\s*·\s*sandbox$)'
+      regex: '(?i)(\.env\s+Pluggable|Neutral\s+Provider\s+Adapters|DNS-rebinding|Simulate\s+Live\s+Turn|^HITL\s+history$|^demo\s*·\s*sandbox$)'

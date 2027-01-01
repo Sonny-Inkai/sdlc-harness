@@ -1,42 +1,37 @@
 ---
 name: sdlc-03-whitebox-audit
 description: >-
-  SDLC Phase 3 (v4.0): Real Multi-Surface User-Flow E2E (`@playwright/test` UI->API->DB, `Maestro`
-  mobile, `MCPJam` + MCP Conformance), Live `impeccable detect <url>`, Non-Adjudicated Clean-Context
-  / Cross-Model 2-Axis Red-Team, and 2-Layer Plain-Language + `visual-explainer` Handoff.
+  SDLC Phase 3 (v4.0): Multi-Surface E2E (`@playwright/test`, `Maestro`, `MCPJam`),
+  Live `impeccable detect <url>`, Clean-Context/Cross-Model 2-Axis Red-Team, and 2-Layer Handoff.
 ---
 
-# Phase 3: Real User-Flow E2E, Live `impeccable` Scan & Non-Adjudicated Red-Team (v4.0)
+# Phase 3: Real User-Flow E2E, Live `impeccable` Scan & 2-Axis Red-Team
 
-Never trust self-reported "all tests pass" (`37.24%` unfaithful agent reports) or mock-only unit tests. Verify actual user stories (`AC-1..N`) end-to-end across UI, API, DB, logs, and an independent clean-context critic.
+Never trust self-reported "all tests pass" or mock-only unit tests. Verify actual `AC-1..N` across UI, API, DB, logs, and an independent clean-context critic.
 
-## 1. Real User-Story End-to-End Verification by Surface (Gate 4 — Zero Fake Mocks!)
-Every `AC-1..AC-N` in `docs/<feature>_SPEC.md` MUST have executable end-to-end proof:
-1. **Web & Mobile-Web (`@playwright/test`, `retries: 0`, fail on `0 tests`):**
-   - Run real user journeys with realistic seeded data across **3 viewports**: **`1440×900` (Desktop Light + Dark)**, **`1366×768` (Laptop Light)**, and **`390×844` (Mobile Light)**.
-   - **Full-Chain Assertions (`UI → API → DB → Logs`):** Drive accessible locators (`getByRole`/`getByLabel`), assert visible UI updates, verify HTTP responses (`2xx`/`4xx`), assert persisted rows in the isolated test DB, and sweep **backend server logs + browser console/pageerror** for `0` unhandled tracebacks or `500`s!
-   - **Live Rendered Anti-Slop Scan + Computed-DOM Geometry + Zero-Overhead Walkthrough:** Run `python -B harness/tools/check_gate.py --root . --url http://127.0.0.1:<port> --strict-all --require-all-verified --require-storyboard` (add `--changed-only` on brownfield repos; runs `impeccable detect <url>` + `ast-grep` + `ruff` + `oxlint` + `diff_guard`), assert `scrollWidth <= innerWidth + 1` + `0` `wrappedPills` / `wrappedTablists` / `deepNestedBorders` (`harness/templates/playwright-smoke.spec.ts`), set `trace: "retain-on-failure"`, and capture annotated macro user flows (including **disconnected/logged-out/empty states**!) in the **same single E2E pass** via `harness/templates/testing/playwright_storyboard.ts` (`test.step` + `testInfo.attach` into official Playwright HTML Report + gitignored `test-results/storyboard/WALKTHROUGH.md` — **NEVER** write Base64 `docs/*.html` into the repo!).
-   - **External Paid/3rd-Party APIs (`G4-Local` CI only):** Intercept ONLY at the HTTP/OAuth loopback boundary (`MSW`, `respx`, or local fake OAuth/provider server) so full app code runs locally with **0 live quota burn**.
-   - **Post-Deploy Live Canary & Artifact Authenticity (`G4-Canary` — Mandatory when `target_url` / remote server / custom domain is in scope):** Local mock E2E NEVER substitutes for verifying the deployed target! Run `python -B harness/tools/check_gate.py --root . --strict-all --require-all-verified --canary-url <https://target-domain>` (rejects `localhost`/mock URLs, verifies `openspec validate` + live HTTP 200 + `impeccable detect <target-domain>`) AND execute real browser user-flow smoke on the live domain (`Sign In`, `Create Account`, OAuth callback, core flow). Before purging temporary E2E/load-test DB rows or containers on the target environment, log a durable receipt + `Invalidated-If` trigger in `docs/OPS_RECEIPTS.md` (`harness/templates/OPS_RECEIPTS.md`). Any `"live"` deliverable in `docs/feature_list.json` (including demo videos/walkthroughs) MUST be captured on the real target domain (`diff_guard.py` + `Stop` hook block `localhost`/`127.0.0.1`/`fake_*` evidence!).
-2. **Native Mobile (iOS / Android):**
-   - **Expo / React Native:** **`Maestro`** (`.maestro/*.yaml` flows + `maestro mcp` / `android` CLI on emulator/simulator; `Detox` when grey-box JS/native sync is needed).
-   - **Flutter:** **`Patrol`** (`leancodepl/patrol`) or **`Maestro`** with `Semantics` labels enabled.
-3. **Cross-App MCP / ChatGPT Plugins & Multi-Surface Sync:**
-   - Run **`@modelcontextprotocol/conformance`** (including `dns-rebinding-protection` / `GHSA-w48q-cv73-mx4w`), **`@mcpjam/inspector`** (`npx @mcpjam/inspector` — OAuth 2.1 + ChatGPT `window.openai` widget emulator), RBAC/revoked-token live parity across REST + `/mcp`, and **multi-turn persona trajectory evals** verifying chat actions sync cleanly with the web dashboard!
-4. **Property, Fuzz & Critical-Path Mutation Checks (Gate 3):**
-   - Run `Hypothesis` / `fast-check` + `Schemathesis` OpenAPI fuzzing (0 HTTP 500s) + 1-line mutation check (`scripts/mutation_check.py`) on auth, tenant isolation, and quota/billing branches.
+## 1. Real User-Story E2E Verification by Surface (Gate 4)
+1. **Web (`@playwright/test`, `retries: 0`, fail on `0 tests`):**
+   - Run real journeys with seeded data across **`1440×900` (Light + Dark)**, **`1366×768` (Laptop)**, and **`390×844` (Mobile)**.
+   - **Full-Chain (`UI → API → DB → Logs`):** Drive accessible locators, verify UI + HTTP + persisted DB rows, and assert `0` backend tracebacks or browser `console.error`/`pageerror`.
+   - **Live Scan + Computed-DOM Geometry + Storyboard:** Run `python -B harness/tools/check_gate.py --root . --url http://127.0.0.1:<port> --strict-all --require-all-verified --require-storyboard` (add `--changed-only` on brownfield). Assert `overflowX <= 1`, `0` `clippedInteractive` controls, `0` `wrappedPills` / `wrappedTablists` / `deepNestedBorders` (`playwright-smoke.spec.ts`), `trace: "retain-on-failure"`, and gitignored `test-results/storyboard/WALKTHROUGH.md` (never Base64 `docs/*.html`).
+   - **3rd-Party APIs (`G4-Local`):** Intercept ONLY at HTTP/OAuth loopback (`MSW`/`respx`/fake server) for 0 quota burn.
+   - **Post-Deploy Canary (`G4-Canary` when `target_url` is set):** Local mocks NEVER substitute for live verification. Run `check_gate.py --strict-all --require-all-verified --canary-url <https://domain>` + real browser smoke on the live domain; log durable receipts + `Invalidated-If` in `docs/OPS_RECEIPTS.md` before cleaning temp data (`diff_guard.py` + `Stop` hook block `localhost`/`fake_*` evidence on `"live"` deliverables).
+2. **Mobile:** Expo/RN → **`Maestro`**; Flutter → **`Patrol`** or `Maestro` with `Semantics`.
+3. **MCP / AI Agents:** `@modelcontextprotocol/conformance` (`dns-rebinding-protection` / `GHSA-w48q-cv73-mx4w`), `@mcpjam/inspector`, RBAC parity, and multi-turn trajectory evals.
+4. **Property, Fuzz & Mutation (Gate 3):** `Hypothesis`/`fast-check` + `Schemathesis` (0 HTTP 500s) + `scripts/mutation_check.py` on auth/tenant/billing branches.
 
-## 2. Non-Adjudicated Clean-Context / Cross-Model Red-Team (Gate 5 — Mandatory on `M`/`L`!)
-1. **Cross-Model or Fresh Subagent Isolation (Anti-Context-Rot):** When an opposite-model CLI (`codex exec` or `claude -p`) is installed, run cross-model adversarial review (late-2026 top-engineer consensus to break shared model blind spots); otherwise spawn a **fresh `research` subagent** with ZERO author chat history.
-2. **Inputs Given to Reviewer:** Pass the **verbatim original user prompt**, `docs/<feature>_SPEC.md` (`AC-1..N` + `Out of Scope`), active `openspec/changes/<slug>/` + `docs/OPS_RECEIPTS.md` (when present), `docs/feature_list.json` (`deliverables` + `target_url`), `git diff` / source paths, live running app/canary URL, and 3-viewport PNGs.
-3. **Two Unmerged Verdicts (Reviewer Tests Live App as a Skeptical User!):**
-   - **Axis A — `Product Information Design, Visual Unity & Anti-Slop UX`:** Reviewer MUST open the actual `1440×900` Above-the-Fold, Full-Page, and `390×844` Mobile `.png` screenshots via `read_file` and **`FAIL`** if: (1) primary user workflows/queues are pushed below the `900px` fold by decorative charts/banners, (2) template cargo-culting or Single-Fact violations appear (`+` revenue signs on counts, hardcoded demo denominators, duplicated status/title/alert chrome, competing search/CTA bars, or split-brain themes across routes), (3) an idle/secondary sidebar permanently squeezes the primary table/canvas into multi-line wrapped badge/chip soup, (4) detail drawers render fixed dead/empty tabs on entity types that cannot produce that artifact, empty `...` row popovers, or mouse-only/hover-only row triggers, (5) sealed/redacted/pending items display false-positive green `✅` pass icons instead of neutral lock/recorded badges, (6) critical live alerts or failing states are buried in subtabs, (7) metric math disagrees or lumps distinct categories across screens, search fails on accentless/`ID` queries, or UI error/onboarding copy contradicts backend validators, (8) the UI fails the **Squint & Grayscale Test** (labels louder than values, broken `60/30/10` color restraint, mixed border+shadow depth, or arbitrary token drift from `DESIGN.md`) or **Krug Trunk Test** (`>3` steps to core value, instructional apology paragraphs, missing `Loading/Empty/Error` states, or mismatched `Operate` vs `Persuade` surface mode), or (9) any `AC-1..N` / `D-001..D-N` fails live-domain authenticity.
-   - **Axis B — `Production Architecture, 3-State Auth & Real-Core`:** Tenant isolation (`effective_data_user_id`), **3-State Auth & Cutover Matrix** (`Day-0` empty-DB zero public-admin escalation, `Existing User Sign-In`/migration, `Day-N` disabled-signup UI/API/OAuth parity), RBAC parity, zero hollow-core Demo subclasses or discarded streams, DB migrations, error/retry boundaries, and non-vacuous tests.
-4. **Strict Non-Adjudication Rule:** The author agent is **FORBIDDEN** from arguing away or downgrading any `FAIL` finding in prose. Fix the code, add/re-run the test + `check_gate.py`, and re-verify until both axes return **`PASS`**.
+## 2. Non-Adjudicated Clean-Context / Cross-Model Red-Team (Gate 5 — Mandatory on `M`/`L`)
+- **Isolation:** Run opposite-model CLI (`codex exec` / `claude -p`) when installed, else spawn a fresh `research` subagent with ZERO author chat history.
+- **Inputs:** Verbatim user prompt, `docs/<feature>_SPEC.md`, `DESIGN.md`, `openspec/changes/<slug>/`, `docs/OPS_RECEIPTS.md`, `docs/feature_list.json`, `git diff`, live URL, and 3-viewport PNGs (`1440`, `1366`, `390`).
+- **Axis A — `Product Information Design, Visual Unity & Anti-Slop UX`:** Reviewer opens every `.png` via `read_file` and **`FAIL`s** on any of:
+  - **Above-the-Fold & Card-Soup:** Empty/zero-value KPI cards or tall banners pushing primary workflows/CTAs below `900px`/`768px`, or clipped controls/tabs on `1366px`/`390px`.
+  - **Template Slop, Single-Fact & Jargon:** Single-Fact violations, multi-line wrapped badge/chip soup, fixed dead/empty tabs, empty `...` row popovers, raw `<select>`/`<input type="file">`, raw XML/Markdown syntax, or internal jargon (`HITL`, `@thread.v2`).
+  - **Truthfulness & Async States:** Any false-positive green `✅` on unconfigured/sealed/pending items, loading-state flashes of `"No items yet"`/`"N/A"`, metric contradictions across screens, broken accentless/`ID` queries, or error copy contradicting backend validators.
+  - **Visual Craft & Anti-Bias:** Fails **Squint & Grayscale Test** or **Krug Trunk Test**, split-brain primary CTA colors violating `brand_accent_map`, **rainbow chrome icon clutter**, `border-l-4` stripes, missing **`Visual Reference Receipt`** from 2–3 domain-matched apps in `DESIGN.md`, or failed live-domain `AC`/`D-001..N` proof.
+- **Axis B — `Production Architecture, 3-State Auth & Real-Core`:** Tenant isolation, 3-State Auth/Cutover (`Day-0`/`Existing`/`Day-N`), RBAC parity, zero hollow-core Demo subclasses or discarded streams, DB migrations, error/retry boundaries, and non-vacuous tests.
+- **Non-Adjudication Rule:** Author is FORBIDDEN from arguing away any `FAIL` in prose — fix code, re-verify tests + gates, and re-audit until both axes `PASS`.
 
-## 3. 6-Gate Binary DONE & 2-Layer Plain-Language Visual Handoff (Gate 6)
-All 6 gates (`G1` Spec/AC parity · `G2` `check_gate.py --strict-all` + `doctor` · `G3` Unit/Property/Mutation/Ratchets · `G4` Live 3-Viewport E2E + `impeccable detect <url>` + 0 log errors · `G5` Non-Adjudicated 2-Axis `PASS` · `G6` `cleanup` + live daemon verified) MUST pass.
-- **Zero-Dead-URL Rule:** Confirm the local preview daemon (`IsDaemon=true`) returns HTTP 200 before printing any `127.0.0.1` / `localhost` link.
-- **Proportional 3-Block Plain Handoff (`mattpocock/skills` `show-me` + 2-Layer Standard, `<400 words`):**
-  1. **Layer 1 (Top of chat — plain everyday language matching the user's language, ZERO code/CLI jargon, `<=400 words`):** **(1) Summary & Live URL** (`<=3` sentences) · **(2) Visual / Behavioral Evidence** (S-tier: native IDE slide walkthrough / Before-After Playwright captures on the real target environment; A-tier: Red → Green test receipt for logic fixes) · **(3) Merge Safety & Honest Limits** (One-Way vs Two-Way Door + Blast Radius + `Standards` & `Spec` verdicts).
-  2. **Layer 2 (Collapsed `<details>`):** Place exact commands, exit codes, Playwright HTML Report / Trace commands (`npx playwright show-report`), and optional `visual-explainer` / `crit` recap on `L` runs inside `<details>`.
+## 3. 6-Gate Binary DONE & 2-Layer Plain-Language Handoff (Gate 6)
+All 6 gates (`G1`–`G6`) MUST pass; confirm live daemon HTTP 200 before printing any local URL.
+- **Layer 1 (Top of chat, user's language, ZERO CLI jargon, `<=400 words`):** (1) Summary & Live URL (`<=3` sentences), (2) Visual/Behavioral Evidence (Playwright captures / Red→Green receipt), (3) Merge Safety & Honest Limits (`Standards` & `Spec` verdicts).
+- **Layer 2 (`<details>`):** Exact commands, exit codes, Playwright report/trace commands, and optional `visual-explainer` / `crit` recap on `L` runs.

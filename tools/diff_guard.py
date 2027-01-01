@@ -12,7 +12,7 @@ from safety_rules import has_local_or_mock_evidence, is_local_or_mock_url, norma
 SKIP_DIRS = frozenset({".git", ".agents", ".claude", ".cursor", ".codex", ".github", ".windsurf", "node_modules", ".venv", "venv", "dist", "build", ".next", "__pycache__", ".pytest_cache", ".ruff_cache", ".hypothesis", "coverage", "vendor", "third_party", "drop-in"})
 SLICE_ID_RE, DELIVERABLE_ID_RE = re.compile(r"^F-[0-9]{3}$"), re.compile(r"^D-[0-9]{3}$")
 VALID_STATUSES = frozenset({"pending", "in_progress", "verified", "blocked"})
-INLINE_PATH_RE = re.compile(r"`((?:src|app|web|admin-web|mcp-widgets|scripts|tests|harness|docs|studio)/[A-Za-z0-9_./-]+)`")
+INLINE_PATH_RE = re.compile(r"`((?:src|app|web|frontend|backend|services|packages|apps|scripts|tests|harness|docs)/[A-Za-z0-9_./-]+)`")
 ASSERT_RE = re.compile(r"(?:\bassert\b|\bself\.assert\w+\b|\bexpect\s*\(|\bassert_(?:eq|ne)!\b)")
 TEST_DEF_RE = re.compile(r"(?:^\s*(?:async\s+)?def\s+test_\w+|^\s*(?:it|test)\s*\()")
 DIFF_BAN_PATTERNS = (("added test skip", re.compile(r"(?:\b(?:it|test|describe)\.skip\s*\(|@pytest\.mark\.skip\b|@unittest\.skip\b)")), ("added @ts-ignore", re.compile(r"@ts-ignore\b|@ts-expect-error(?!\s+\S)")), ("added bare eslint-disable", re.compile(r"eslint-disable(?!-next-line\s+\S+\s+--)")))

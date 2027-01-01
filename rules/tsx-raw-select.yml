@@ -1,0 +1,20 @@
+id: tsx-raw-select
+language: Tsx
+severity: error
+ignores:
+  - "**/*.test.tsx"
+  - "**/*.spec.tsx"
+  - "**/tests/**"
+  - "**/__tests__/**"
+  - "**/components/ui/**"
+message: >-
+  Unstyled native browser `<select>` exposed directly in JSX. Replace with the
+  design-system `<Select>` primitive (`@/components/ui/select` or Base UI Select)
+  for consistent cross-OS styling, keyboard navigation, and visual cohesion.
+rule:
+  kind: jsx_opening_element
+  has:
+    field: name
+    regex: '^select$'
+  not:
+    regex: '\b(?:hidden|sr-only)\b'
