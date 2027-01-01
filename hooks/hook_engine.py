@@ -32,8 +32,8 @@ PHASE_GATE_SOURCE_DIRS = frozenset({"src", "app", "admin", "frontend", "backend"
 PHASE_GATE_EXEMPT_TOP = frozenset({"docs", "openspec", "harness", "tests", "test", ".agents", ".claude", ".cursor", ".github", ".windsurf"})
 APPLY_PATCH_PATH_RE = re.compile(r"^\*\*\*\s+(?:Add|Update|Delete)\s+File:\s*(.+)$|^\*\*\*\s+Move\s+to:\s*(.+)$", re.M)
 TEST_CMD_RE = re.compile(
-    r"\b(?:pytest|vitest|jest|unittest|cargo\s+test|go\s+test|(?:npm|pnpm|yarn|bun)\s+(?:run\s+)?(?:test|build|lint|typecheck)|"
-    r"ruff\s+check|oxlint|biome\s+check|ast-grep\s+scan|impeccable\s+detect|check_gate\.py|diff_guard\.py|verify_\w+\.py|playwright\s+test|maestro\s+test)\b",
+    r"\b(?:pytest|vitest|jest|unittest|cargo\s+test|go\s+test|make\s+(?:check|test|lint|typecheck|contractcheck)|(?:npm|pnpm|yarn|bun)\s+(?:run\s+)?(?:test|build|lint|typecheck)|"
+    r"expo\s+lint|tsc\s+--noEmit|flutter\s+(?:test|analyze)|ruff\s+check|oxlint|biome\s+check|ast-grep\s+scan|impeccable\s+detect|check_gate\.py|diff_guard\.py|verify_\w+\.py|playwright\s+test|maestro\s+test|agent-device\s+test)\b",
     re.I,
 )
 VALID_GATE_SCRIPT_RE = re.compile(r"^(?:(?:.+/)?(?:[a-z0-9._-]+-)?harness/)?tools/check_gate\.py$", re.I)

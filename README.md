@@ -4,11 +4,11 @@
 
 * **Loại bỏ ~89% script Python tự chế trong `harness/tools/`** (`6,380` dòng v3.4 → **`<700` dòng `tools/`**), thay hoàn toàn bằng các công cụ mã nguồn mở top đầu cộng đồng:
   * **`pbakaus/impeccable`** (`117.7K★`, Apache-2.0): Quét DOM render sống (`impeccable detect <url>`) bắt chữ `<12px`, tương phản thấp `<4.5:1`, phân cấp chữ phẳng, màu gradient tím-xanh AI slop.
-  * **`ast-grep/ast-grep`** (`16.7K★`, MIT): 7 luật AST YAML khai báo (`harness/rules/*.yml`) bắt dev-jargon trên UI người dùng, `<input type="file">` thô, `<Tabs.Tab>` sai selector Base UI, WebSocket vứt bỏ audio bytes, và adapter `Live*`/`Soniox*` giả mạo kế thừa `Demo*`.
+  * **`ast-grep/ast-grep`** (`16.7K★`, MIT): 9 file luật AST YAML khai báo (`harness/rules/*.yml`, quét cả `.tsx`, `.js`/`.jsx` và `.py`) bắt dev-jargon trên UI người dùng, nuốt lỗi ngầm `.catch(() => {})`, `<input type="file">` thô, `<Tabs.Tab>` sai selector Base UI, React Native `SafeAreaView` lỗi thời trên Android 16 edge-to-edge, lồng danh sách ảo hóa (`FlatList`/`FlashList`) trong `ScrollView`, WebSocket vứt bỏ audio bytes, và adapter `Live*` giả mạo kế thừa `Demo*`.
   * **`astral-sh/ruff`** (`51.5K★`, MIT) + **`oxc-project/oxc` (`oxlint`, `23.6K★`, MIT)**: Kiểm tra lỗi tĩnh & độ phức tạp hàm tức thì (`<500ms`, viết bằng Rust).
   * **`nicobailon/visual-explainer`** (`11.3K★`, MIT) + **`tomasz-tomczyk/crit`** (`1.36K★`, MIT): Xuất báo cáo HTML trực quan (`docs/LAST_HANDOFF.html`) và duyệt kế hoạch/tài liệu trên trình duyệt — 0 dòng script tạo HTML tự chế.
   * **`Fission-AI/OpenSpec` (`@fission-ai/openspec` v2.3+)** + **Kiến trúc Chống Quên 4 Ngăn (`Zero-Daemon Anti-Amnesia`)**: Quản lý đặc tả sống (`openspec/specs/`), tác vụ đang mở (`openspec/changes/<slug>/`), bàn giao ghi đè 5 mục (`docs/HANDOFF.md` `<=35` dòng), và sổ biên nhận kiểm thử đã dọn dẹp (`docs/OPS_RECEIPTS.md` kèm `Invalidated-If`) — tự động kiểm chứng qua `check_gate.py`, 0 daemon nền, 0 lỗi khóa SQLite/port trên Windows.
-  * **`@playwright/test`** (`101K★`) + **`Maestro`** (`16.5K★`) + **`@mcpjam/inspector` & `@modelcontextprotocol/conformance`**: Kiểm thử luồng người dùng thật từ UI → API → DB → Log trên Web, Mobile và ChatGPT/MCP.
+  * **`@playwright/test`** (`101K★`) + **`callstack/agent-device`** (`5.6K★`) / **`Maestro`** (`16.6K★`) + **`@mcpjam/inspector` & `@modelcontextprotocol/conformance`**: Kiểm thử luồng người dùng thật từ UI → API → DB → Log trên Web, Mobile (`expo-dev-client` Fast Refresh + AX-tree `@eN` + `AppState` kill-recovery) và ChatGPT/MCP.
 
 ---
 
@@ -26,6 +26,8 @@ harness/
 │   ├── tsx-dev-jargon-in-ui.yml
 │   ├── tsx-raw-file-input.yml
 │   ├── tsx-empty-catch.yml
+│   ├── rn-deprecated-safe-area.yml
+│   ├── rn-nested-virtualized-list.yml
 │   ├── py-ws-discarded-bytes.yml
 │   ├── py-potemkin-demo-subclass.yml
 │   └── py-silent-fallback-in-adapter.yml

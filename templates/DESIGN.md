@@ -34,6 +34,7 @@ component_measurements:
   radius_card: "10px"
   radius_control: "8px"
   radius_badge: "6px"
+  mobile_touch_target_min: "44pt iOS / 48dp Android"
 layout:
   primary_nav_max_items: 5
   header_actions_max: "1 primary verb+noun CTA + 1 grouped secondary menu"
@@ -60,3 +61,4 @@ layout:
 ## 4. Explicit Do's & Anti-Slop Bans
 - **Grayscale-First & Squint Test:** Hierarchy must work via spacing, font weight, and quieter labels vs. bold values before color is applied; harmonize sidebar background with canvas.
 - **Cross-Session Token Lock:** Reuse `component_measurements` and semantic tokens above — NEVER invent `p-[19px]` spacing, raw Tailwind `*-500` hexes, nested cards, `border-l-4` stripes, purple-blue gradients, `color-mix(in srgb, oklch(... none))`, or `overflow-x-auto` without `overflow-y-hidden`.
+- **Mobile Native Ergonomics (iOS / Android 16 Edge-to-Edge):** Use `react-native-safe-area-context` (`useSafeAreaInsets`), native `formSheet` sheets over fake web `<Modal>` `"X"` boxes, 1 vertical scroll owner (`ScrollView` OR `FlashList` v2, never nested), sticky primary CTAs kept visible above open software keyboards (`KeyboardStickyView` or hide-on-keyboard), `>=44pt`/`48dp` `Pressable` hit targets, and `flex: 1, minWidth: 0` rows that wrap cleanly at `200%` OS font scale without fixed-height clipping.

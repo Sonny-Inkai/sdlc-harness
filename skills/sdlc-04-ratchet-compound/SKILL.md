@@ -13,10 +13,10 @@ description: >-
 ## 1. Zero-NIH Structural Ratchet Ladder (Encode Every Real Mistake Here!)
 Whenever an agent drifts, ships UI slop, wires a hollow adapter, or hits a subtle bug, lock it at the **highest deterministic OSS layer** (never custom Python AST parsers when OSS tools exist!):
 1. **Type System / DB Constraint / Schema:** Make invalid states unrepresentable (`TypeScript strict`, `Pydantic v2`, `Zod`, `SQLAlchemy`/`Drizzle` FK + unique constraints).
-2. **Declarative `ast-grep` YAML Rule (`harness/rules/<rule>.yml` via `harness/sgconfig.yml`):** Fast Rust Tree-sitter AST rule across `.py`/`.ts`/`.tsx` with an actionable 1-turn fix message (auto-enforced by `check_gate.py`).
+2. **Declarative `ast-grep` YAML Rule (`harness/rules/<rule>.yml` via `harness/sgconfig.yml`):** Fast Rust Tree-sitter AST rule across `.py`/`.ts`/`.tsx`/`.js`/`.jsx` with an actionable 1-turn fix message (auto-enforced by `check_gate.py`).
 3. **OSS Linter / UI Scanner Config (`ruff`, `oxlint`/`biome`, `pbakaus/impeccable`):** Enable the exact upstream rule code instead of writing regex scripts.
 4. **Stateful Lifecycle Hook (`harness/hooks/hook_engine.py` + `harness/tools/safety_rules.py`):** Reserve hooks strictly for runtime session state (Tier-0 `.env` & `git --no-verify` blocks, `HARNESS_UNATTENDED=1` anti-stall, 2-strike repeat-failure circuit breaker, `edits_since_test` drift counter, and `Stop` gate blocking unverified code edits, pending/mocked `deliverables`, or unverified live `target_url`).
-5. **Executable Regression / E2E Ratchet Test (`tests/` or `e2e/`):** Lock domain/RBAC/tenant/UI-geometry invariants in pytest/Vitest/Playwright with a 1-line mutation check proving the test fails when broken.
+5. **Executable Regression / E2E Ratchet Test (`tests/`, `e2e/`, or `.maestro/`):** Lock domain/RBAC/tenant/UI-geometry/mobile-kill-recovery invariants in pytest/Vitest/Playwright/Maestro with a 1-line mutation check proving the test fails when broken.
 6. **Last Resort Only — 1 Terse Skill/Map Bullet:** Only if impossible to express mechanically.
 
 ## 2. 4-Bucket Anti-Amnesia Knowledge Hygiene (Zero Daemon, Zero Context Rot)

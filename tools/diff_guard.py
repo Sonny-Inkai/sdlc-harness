@@ -207,7 +207,7 @@ def check_design_system_shelfware(root: Path) -> tuple[list[str], list[str]]:
     return errors, warnings
 def check_file_bloat(root: Path, max_lines: int = 600, only_files: set[Path] | None = None) -> list[str]:
     errors: list[str] = []
-    for path in _iter_source_files(root, {".py", ".ts", ".tsx"}):
+    for path in _iter_source_files(root, {".py", ".ts", ".tsx", ".js", ".jsx", ".dart"}):
         rel = path.relative_to(root).as_posix()
         if (only_files is None or path.resolve() in only_files) and not _is_test_path(rel):
             count = len(path.read_text(encoding="utf-8", errors="replace").splitlines())
@@ -227,7 +227,7 @@ def _parse_diff_header(line: str, cur_file: str, old_file: str, is_test: bool, e
     return True, cur_file, old_file, (_is_test_path(cur_file) if line.startswith("+++ b/") else is_test)
 def check_git_diff_integrity(root: Path) -> tuple[list[str], list[str]]:
     errors, warnings = [], []
-    res = subprocess.run(["git", "-C", str(root), "diff", "--unified=0", "HEAD"], capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
+    res = subprocess.run(["git", "-C", str(root), "diff", "--unified=0", "HEAD", "--", "."], capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
     if res.returncode != 0 or not res.stdout.strip():
         return errors, warnings
     cur_file = old_file = ""

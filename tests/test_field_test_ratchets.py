@@ -105,6 +105,122 @@ class FieldTestRatchetsTest(unittest.TestCase):
             code, payload = _run_gate(root, "--strict-complexity")
             self.assertEqual(code, 1)
             self.assertTrue(any("GodPage.tsx" in e and "threshold 600" in e for e in payload["errors"]))
+            big_tsx.unlink()
+
+            big_js = root / "src" / "screens" / "GodMobileScreen.js"
+            big_js.parent.mkdir(parents=True)
+            big_js.write_text(
+                "export function GodMobileScreen() {\n"
+                + "".join(f"  const y{i} = {i};\n" for i in range(605))
+                + "  return null;\n}\n",
+                encoding="utf-8",
+            )
+            js_code, js_payload = _run_gate(root, "--strict-complexity")
+            self.assertEqual(js_code, 1)
+            self.assertTrue(any("GodMobileScreen.js" in e and "threshold 600" in e for e in js_payload["errors"]))
+
+    def test_ast_grep_mobile_rn_rules_and_hook_verification_commands(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bad_js = root / "CheckoutScreen.js"
+            bad_js.write_text(
+                "import React from 'react';\n"
+                "import { View, Text, SafeAreaView as RNSafe, ScrollView, FlatList } from 'react-native';\n"
+                "import { FlashList } from '@shopify/flash-list';\n"
+                "export function CheckoutScreen() {\n"
+                "  fetch('/api/quote').catch(() => {});\n"
+                "  return (\n"
+                "    <RNSafe>\n"
+                "      <Text>Simulate Live Turn</Text>\n"
+                "      <ScrollView>\n"
+                "        <FlatList data={[]} renderItem={() => null} />\n"
+                "        <FlashList data={[]} estimatedItemSize={56} renderItem={() => null} />\n"
+                "      </ScrollView>\n"
+                "    </RNSafe>\n"
+                "  );\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            code, payload = _run_gate(root)
+            self.assertEqual(code, 1)
+            for err_id in ("rn-deprecated-safe-area-js", "rn-nested-virtualized-list-js", "js-dev-jargon-in-ui"):
+                self.assertTrue(any(err_id in e for e in payload["errors"]), f"Missing {err_id} in {payload['errors']}")
+            for warn_id in ("js-empty-catch", "rn-flashlist-v2-estimated-size-js"):
+                self.assertTrue(any(warn_id in w for w in payload["warnings"]), f"Missing {warn_id} in {payload['warnings']}")
+            bad_js.unlink()
+
+            bad_tsx = root / "ProfileScreen.tsx"
+            bad_tsx.write_text(
+                'import { SafeAreaView, ScrollView } from "react-native";\n'
+                'import { FlashList } from "@shopify/flash-list";\n'
+                "export const ProfileScreen = () => (\n"
+                "  <SafeAreaView><ScrollView><FlashList data={[]} renderItem={() => null} /></ScrollView></SafeAreaView>\n"
+                ");\n",
+                encoding="utf-8",
+            )
+            t_code, t_payload = _run_gate(root)
+            self.assertEqual(t_code, 1)
+            for err_id in ("rn-deprecated-safe-area-tsx", "rn-nested-virtualized-list-tsx"):
+                self.assertTrue(any(err_id in e for e in t_payload["errors"]), f"Missing {err_id} in {t_payload['errors']}")
+            bad_tsx.unlink()
+
+            good_tsx = root / "CleanMobileScreen.tsx"
+            good_tsx.write_text(
+                'import { SafeAreaView } from "react-native-safe-area-context";\n'
+                'import { ScrollView, FlatList } from "react-native";\n'
+                "export const CleanMobileScreen = () => (\n"
+                "  <SafeAreaView>\n"
+                "    <ScrollView>\n"
+                "      <FlatList horizontal data={[]} renderItem={() => null} />\n"
+                "    </ScrollView>\n"
+                "  </SafeAreaView>\n"
+                ");\n",
+                encoding="utf-8",
+            )
+            g_code, g_payload = _run_gate(root)
+            self.assertEqual(g_code, 0, f"Unexpected RN errors: {g_payload['errors']}")
+
+            # Verify hook_engine recognizes `make check` and `npx expo lint` as valid verification commands
+            hook_py = HARNESS_DIR / "hooks" / "hook_engine.py"
+            sid = "test_mobile_test_cmd_v4"
+            for cmd in ("make check", "npx expo lint"):
+                for idx in (1, 2):
+                    subprocess.run(
+                        [sys.executable, "-B", str(hook_py), "--runtime", "antigravity", "--event", "post_tool"],
+                        input=json.dumps({"cwd": tmp, "conversationId": sid, "toolName": "edit_file", "toolInput": {"Path": f"{tmp}/Screen{idx}.js"}}),
+                        capture_output=True,
+                        text=True,
+                        check=True,
+                    )
+                stop_blocked = json.loads(
+                    subprocess.run(
+                        [sys.executable, "-B", str(hook_py), "--runtime", "antigravity", "--event", "stop"],
+                        input=json.dumps({"cwd": tmp, "conversationId": sid}),
+                        capture_output=True,
+                        text=True,
+                        check=True,
+                    ).stdout
+                )
+                self.assertEqual(stop_blocked.get("decision"), "continue")
+                subprocess.run(
+                    [sys.executable, "-B", str(hook_py), "--runtime", "antigravity", "--event", "post_tool"],
+                    input=json.dumps(
+                        {"cwd": tmp, "conversationId": sid, "toolName": "run_command", "toolInput": {"CommandLine": cmd}, "toolResponse": {"exitCode": 0}}
+                    ),
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                stop_ok = json.loads(
+                    subprocess.run(
+                        [sys.executable, "-B", str(hook_py), "--runtime", "antigravity", "--event", "stop"],
+                        input=json.dumps({"cwd": tmp, "conversationId": sid}),
+                        capture_output=True,
+                        text=True,
+                        check=True,
+                    ).stdout
+                )
+                self.assertEqual(stop_ok, {})
 
     def test_require_storyboard_enforces_html_and_annotated_step_manifest(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -269,12 +385,19 @@ class FieldTestRatchetsTest(unittest.TestCase):
             "Context-Aware Inspection Law",
             "Truthful State Signifiers & Unmerged Metrics Law",
             "TOOLKIT_RADAR.md` Section `1.A2`",
+            "TOOLKIT_RADAR.md` Section `1.B2`",
             "TOOLKIT_RADAR.md` Section `1.A3`",
+            "Mobile Native Ergonomics & `AppState` Draft Law",
+            "New UI primitives/icons invented: 0",
         ):
             self.assertIn(token, s1)
 
         for token in (
             "Pre-Code Interactive HTML Preview",
+            "Mobile Zero-APK-Wait Live Preview & CNG Guardrail",
+            "expo-dev-client",
+            "Mobile Anti-Slop Craft Floor",
+            "react-native-safe-area-context",
             "depth_strategy",
             "component measurements",
             "Squint & Grayscale Test",
@@ -288,6 +411,8 @@ class FieldTestRatchetsTest(unittest.TestCase):
             self.assertIn(token, s2)
 
         for token in (
+            "callstack/agent-device",
+            "adb shell am kill",
             "Single-Fact violations",
             "multi-line wrapped badge/chip soup",
             "fixed dead/empty tabs",
@@ -305,9 +430,11 @@ class FieldTestRatchetsTest(unittest.TestCase):
             "spacing_scale_px:",
             "color_budget:",
             "component_measurements:",
+            "mobile_touch_target_min:",
             "steps_to_core_value_max: 3",
             "KEEP / CUT / DRAWER",
             "Grayscale-First & Squint Test",
+            "Mobile Native Ergonomics",
         ):
             self.assertIn(dt_token, design_tmpl)
 
@@ -338,6 +465,15 @@ class FieldTestRatchetsTest(unittest.TestCase):
             "AGPL-3.0",
             "ee/",
             "tremorlabs/tremor",
+            "B2. Danh bạ Repo GitHub Mẫu Mobile",
+            "Expensify/App",
+            "bluesky-social/social-app",
+            "mattermost/mattermost-mobile",
+            "rainbow-me/rainbow",
+            "GPL-3.0",
+            "expo/skills",
+            "callstack/agent-device",
+            "gorhom/react-native-bottom-sheet",
         ):
             self.assertIn(repo_token, radar)
 

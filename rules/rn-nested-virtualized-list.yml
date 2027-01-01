@@ -1,0 +1,87 @@
+id: rn-nested-virtualized-list-tsx
+language: Tsx
+severity: error
+message: >-
+  Vertical virtualized list (`FlatList`/`FlashList`/`SectionList`) nested inside vertical
+  `<ScrollView>` breaks windowing and drops frames. Use `ListHeaderComponent` /
+  `ListFooterComponent` on a single scroll owner instead.
+rule:
+  all:
+    - kind: jsx_element
+    - has:
+        field: open_tag
+        all:
+          - regex: '^<(?:Animated\.)?ScrollView\b'
+          - not:
+              regex: '\bhorizontal\b'
+    - has:
+        stopBy: end
+        any:
+          - all:
+              - kind: jsx_self_closing_element
+              - regex: '^<(?:Animated\.)?(?:FlatList|FlashList|SectionList)\b'
+              - not:
+                  regex: '\bhorizontal\b'
+          - all:
+              - kind: jsx_opening_element
+              - regex: '^<(?:Animated\.)?(?:FlatList|FlashList|SectionList)\b'
+              - not:
+                  regex: '\bhorizontal\b'
+---
+id: rn-nested-virtualized-list-js
+language: JavaScript
+severity: error
+message: >-
+  Vertical virtualized list (`FlatList`/`FlashList`/`SectionList`) nested inside vertical
+  `<ScrollView>` breaks windowing and drops frames. Use `ListHeaderComponent` /
+  `ListFooterComponent` on a single scroll owner instead.
+rule:
+  all:
+    - kind: jsx_element
+    - has:
+        field: open_tag
+        all:
+          - regex: '^<(?:Animated\.)?ScrollView\b'
+          - not:
+              regex: '\bhorizontal\b'
+    - has:
+        stopBy: end
+        any:
+          - all:
+              - kind: jsx_self_closing_element
+              - regex: '^<(?:Animated\.)?(?:FlatList|FlashList|SectionList)\b'
+              - not:
+                  regex: '\bhorizontal\b'
+          - all:
+              - kind: jsx_opening_element
+              - regex: '^<(?:Animated\.)?(?:FlatList|FlashList|SectionList)\b'
+              - not:
+                  regex: '\bhorizontal\b'
+---
+id: rn-flashlist-v2-estimated-size-tsx
+language: Tsx
+severity: warning
+message: >-
+  `@shopify/flash-list` v2 auto-measures items and deprecates `estimatedItemSize`.
+  Remove `estimatedItemSize` when targeting FlashList v2+.
+rule:
+  any:
+    - kind: jsx_self_closing_element
+    - kind: jsx_opening_element
+  all:
+    - regex: '^<(?:Animated\.)?FlashList\b'
+    - regex: '\bestimatedItemSize\s*='
+---
+id: rn-flashlist-v2-estimated-size-js
+language: JavaScript
+severity: warning
+message: >-
+  `@shopify/flash-list` v2 auto-measures items and deprecates `estimatedItemSize`.
+  Remove `estimatedItemSize` when targeting FlashList v2+.
+rule:
+  any:
+    - kind: jsx_self_closing_element
+    - kind: jsx_opening_element
+  all:
+    - regex: '^<(?:Animated\.)?FlashList\b'
+    - regex: '\bestimatedItemSize\s*='

@@ -16,3 +16,24 @@ rule:
       has:
         field: body
         regex: '^\{\s*\}$'
+---
+id: js-empty-catch
+language: JavaScript
+severity: warning
+ignores:
+  - "**/*.test.js"
+  - "**/*.test.jsx"
+  - "**/*.spec.js"
+  - "**/*.spec.jsx"
+  - "**/tests/**"
+  - "**/__tests__/**"
+message: >-
+  Silent error swallowing (`.catch(() => {})` or empty `catch {}`). Surface an inline
+  error state/toast or explicitly document why ignoring is safe.
+rule:
+  any:
+    - pattern: "$EXPR.catch(() => {})"
+    - kind: catch_clause
+      has:
+        field: body
+        regex: '^\{\s*\}$'

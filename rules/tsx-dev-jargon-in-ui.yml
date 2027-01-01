@@ -16,3 +16,24 @@ rule:
       regex: '(?i)(\.env\s+Pluggable|Neutral\s+Provider\s+Adapters|DNS-rebinding|Origin:\s*null\s+guards|Simulate\s+Live\s+Turn|Already-Granted\s+Microsoft\s+Graph|\b(?:Linear|Vercel|Stripe|Notion)-style\b)'
     - kind: string_fragment
       regex: '(?i)(\.env\s+Pluggable|Neutral\s+Provider\s+Adapters|DNS-rebinding|Simulate\s+Live\s+Turn|^demo\s*·\s*sandbox$)'
+---
+id: js-dev-jargon-in-ui
+language: JavaScript
+severity: error
+ignores:
+  - "**/*.test.js"
+  - "**/*.test.jsx"
+  - "**/*.spec.js"
+  - "**/*.spec.jsx"
+  - "**/tests/**"
+  - "**/__tests__/**"
+message: >-
+  Developer README / Potemkin demo jargon rendered in user-facing UI. Replace `.env`,
+  adapter internals, `Simulate Live`, `DNS-rebinding`, or `demo · sandbox` labels with
+  plain user-facing copy and move developer setup into Settings or docs.
+rule:
+  any:
+    - kind: jsx_text
+      regex: '(?i)(\.env\s+Pluggable|Neutral\s+Provider\s+Adapters|DNS-rebinding|Origin:\s*null\s+guards|Simulate\s+Live\s+Turn|Already-Granted\s+Microsoft\s+Graph|\b(?:Linear|Vercel|Stripe|Notion)-style\b)'
+    - kind: string_fragment
+      regex: '(?i)(\.env\s+Pluggable|Neutral\s+Provider\s+Adapters|DNS-rebinding|Simulate\s+Live\s+Turn|^demo\s*·\s*sandbox$)'

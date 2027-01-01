@@ -1,0 +1,39 @@
+id: rn-deprecated-safe-area-tsx
+language: Tsx
+severity: error
+message: >-
+  Deprecated `SafeAreaView` from `react-native` is iOS-only and breaks on Android 16 (API 36)
+  mandatory edge-to-edge. Import `SafeAreaView` or `useSafeAreaInsets` from
+  `react-native-safe-area-context` instead.
+rule:
+  all:
+    - kind: import_statement
+    - has:
+        field: source
+        regex: "^['\"]react-native['\"]$"
+    - has:
+        stopBy: end
+        kind: import_specifier
+        has:
+          field: name
+          regex: "^SafeAreaView$"
+---
+id: rn-deprecated-safe-area-js
+language: JavaScript
+severity: error
+message: >-
+  Deprecated `SafeAreaView` from `react-native` is iOS-only and breaks on Android 16 (API 36)
+  mandatory edge-to-edge. Import `SafeAreaView` or `useSafeAreaInsets` from
+  `react-native-safe-area-context` instead.
+rule:
+  all:
+    - kind: import_statement
+    - has:
+        field: source
+        regex: "^['\"]react-native['\"]$"
+    - has:
+        stopBy: end
+        kind: import_specifier
+        has:
+          field: name
+          regex: "^SafeAreaView$"

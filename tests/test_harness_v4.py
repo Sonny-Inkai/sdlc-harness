@@ -141,7 +141,7 @@ class HarnessV4ZeroNihTest(unittest.TestCase):
                 "project": "studio",
                 "schema_version": "4.0",
                 "profile": "lean",
-                "target_url": "https://studio.acme-demo.app",
+                "target_url": "https://datastudio.gem-corp.tech",
                 "non_goals": [],
                 "deliverables": [
                     {"id": "D-001", "requirement": "Deploy multi-user auth on live domain", "env": "live", "status": "pending", "evidence": ""},
@@ -163,7 +163,7 @@ class HarnessV4ZeroNihTest(unittest.TestCase):
             self.assertIn("target_url", s1["reason"])
 
             # Fake local/mock evidence on a live deliverable MUST be rejected by Stop gate
-            doc["deliverables"][0] = {**doc["deliverables"][0], "status": "verified", "evidence": "Verified on https://studio.acme-demo.app/healthz"}
+            doc["deliverables"][0] = {**doc["deliverables"][0], "status": "verified", "evidence": "Verified on https://datastudio.gem-corp.tech/healthz"}
             doc["deliverables"][1] = {**doc["deliverables"][1], "status": "verified", "evidence": "Recorded on http://127.0.0.1:8090 + fake_linkedin.py"}
             fl.write_text(json.dumps(doc), encoding="utf-8")
             s2 = _run_hook("antigravity", "stop", {"cwd": tmp, "conversationId": sid})
@@ -171,25 +171,25 @@ class HarnessV4ZeroNihTest(unittest.TestCase):
             self.assertIn("local/mock evidence", s2["reason"])
 
             # Real evidence fixed, but faking --canary-url via localhost, echo, --help, or shell pipes MUST NOT unblock Stop
-            doc["deliverables"][1]["evidence"] = "Captured live 1080p full flow across https://studio.acme-demo.app + chatgpt.com"
+            doc["deliverables"][1]["evidence"] = "Captured live 1080p full flow across https://datastudio.gem-corp.tech + chatgpt.com"
             fl.write_text(json.dumps(doc), encoding="utf-8")
             for spoof_cmd in (
                 "python -B harness/tools/check_gate.py --root . --canary-url http://127.0.0.1:8090",
-                "echo check_gate.py --canary-url https://studio.acme-demo.app",
-                "python -B harness/tools/check_gate.py --canary-url https://studio.acme-demo.app --help",
-                "python -B harness/tools/check_gate.py --canary-url https://studio.acme-demo.app || true",
-                "python -B harness/tools/check_gate.py --canary-url https://studio.acme-demo.app | head -n 5",
-                "python -B harness/tools/check_gate.py --fast --canary-url https://studio.acme-demo.app --canary-url=",
-                "python -B harness/tools/check_gate.py --fast # --canary-url https://studio.acme-demo.app",
-                "python -B harness/tools/check_gate.py --fast --canary-url https://studio.acme-demo.app",
-                'python -B harness/tools/check_gate.py --root "nonexistent --canary-url https://studio.acme-demo.app"',
-                "python -B harness/tools/check_gate.py --root /tmp/empty --canary-url https://studio.acme-demo.app",
-                "python -B harness/tools/check_gate.py --canary-url https://studio.acme-demo.app --hel",
-                'python -B harness/tools/check_gate.py --canary-url https://studio.acme-demo.app --canary ""',
-                "python -B harness/tools/check_gate.py --fa --canary-url https://studio.acme-demo.app",
-                "python -B harness/tools/check_gate.py --ro /tmp/empty --canary-url https://studio.acme-demo.app",
-                "uv run --help harness/tools/check_gate.py --canary-url https://studio.acme-demo.app",
-                "python -B /tmp/check_gate.py --canary-url https://studio.acme-demo.app",
+                "echo check_gate.py --canary-url https://datastudio.gem-corp.tech",
+                "python -B harness/tools/check_gate.py --canary-url https://datastudio.gem-corp.tech --help",
+                "python -B harness/tools/check_gate.py --canary-url https://datastudio.gem-corp.tech || true",
+                "python -B harness/tools/check_gate.py --canary-url https://datastudio.gem-corp.tech | head -n 5",
+                "python -B harness/tools/check_gate.py --fast --canary-url https://datastudio.gem-corp.tech --canary-url=",
+                "python -B harness/tools/check_gate.py --fast # --canary-url https://datastudio.gem-corp.tech",
+                "python -B harness/tools/check_gate.py --fast --canary-url https://datastudio.gem-corp.tech",
+                'python -B harness/tools/check_gate.py --root "nonexistent --canary-url https://datastudio.gem-corp.tech"',
+                "python -B harness/tools/check_gate.py --root /tmp/empty --canary-url https://datastudio.gem-corp.tech",
+                "python -B harness/tools/check_gate.py --canary-url https://datastudio.gem-corp.tech --hel",
+                'python -B harness/tools/check_gate.py --canary-url https://datastudio.gem-corp.tech --canary ""',
+                "python -B harness/tools/check_gate.py --fa --canary-url https://datastudio.gem-corp.tech",
+                "python -B harness/tools/check_gate.py --ro /tmp/empty --canary-url https://datastudio.gem-corp.tech",
+                "uv run --help harness/tools/check_gate.py --canary-url https://datastudio.gem-corp.tech",
+                "python -B /tmp/check_gate.py --canary-url https://datastudio.gem-corp.tech",
             ):
                 _run_hook(
                     "antigravity",
@@ -213,7 +213,7 @@ class HarnessV4ZeroNihTest(unittest.TestCase):
                         "cwd": tmp,
                         "conversationId": sid,
                         "toolName": "run_command",
-                        "toolInput": {"CommandLine": "python -B harness/tools/check_gate.py --root . --canary-url https://studio.acme-demo.app"},
+                        "toolInput": {"CommandLine": "python -B harness/tools/check_gate.py --root . --canary-url https://datastudio.gem-corp.tech"},
                         "output": raw_out,
                     },
                 )
@@ -246,7 +246,7 @@ class HarnessV4ZeroNihTest(unittest.TestCase):
                     "cwd": tmp,
                     "conversationId": sid,
                     "toolName": "run_command",
-                    "toolInput": {"CommandLine": "uv run --directory studio python -B harness/tools/check_gate.py --root . --canary-url https://studio.acme-demo.app/"},
+                    "toolInput": {"CommandLine": "uv run --directory studio python -B harness/tools/check_gate.py --root . --canary-url https://datastudio.gem-corp.tech/"},
                     "toolResponse": {"exitCode": 0},
                 },
             )
